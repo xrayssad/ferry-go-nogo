@@ -4,16 +4,16 @@ A coastal notice for the Zanzibar to Dar es Salaam ferry. It reads wave and wind
 
 ## Architecture
 
-The browser loads a single static page. That page calls the advice API. The API fetches marine and wind readings one after another, caches a successful result for 60 seconds, and scores the crossing.
+The browser loads a single static page and reads marine and wind conditions from Open-Meteo on the visitor's connection. It posts those four numbers to the API, which scores the crossing. Render's shared address is rate-limited by Open-Meteo, so the page does not rely on the server to fetch the forecast.
 
 ```
 frontend (Vercel, static index.html)
         |
-        v
-backend (Render, FastAPI)
-        |
-        +--> Open-Meteo Marine  https://marine-api.open-meteo.com/v1/marine
+        +--> Open-Meteo Marine   https://marine-api.open-meteo.com/v1/marine
         +--> Open-Meteo Forecast https://api.open-meteo.com/v1/forecast
+        |
+        v
+backend (Render, FastAPI)  scores the readings
 ```
 
 No API key is required for either Open-Meteo service.
@@ -39,7 +39,8 @@ const API_URL = "http://127.0.0.1:8000";
 The deployed page points `API_URL` at https://ferry-go-nogo.onrender.com.
 
 - `GET /health` returns `{"status":"ok"}`.
-- `GET /api/ferry/advice` returns conditions, the risk assessment, and a timestamp.
+- `POST /api/ferry/advice` scores the four readings and returns conditions, the risk assessment, and a timestamp.
+- `GET /api/ferry/advice` fetches Open-Meteo from the server. Use it locally. On Render the shared address can exceed the free daily forecast quota and this route then returns 502.
 - `GET /docs` is the generated API reference.
 - Successful advice is cached in memory for 60 seconds.
 - The first call can take a few seconds if the host has just woken up. A timeout from Open-Meteo is returned as 504. Any other upstream failure, including a null reading, is returned as 502.

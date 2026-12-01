@@ -775,6 +775,8 @@
 
   <script>
 const API_URL = "https://ferry-go-nogo.onrender.com";
+const MARINE_URL = "https://marine-api.open-meteo.com/v1/marine?latitude=-6.50&longitude=39.10&current=wave_height,wave_period";
+const WIND_URL = "https://api.open-meteo.com/v1/forecast?latitude=-6.50&longitude=39.10&current=wind_speed_10m,wind_gusts_10m&wind_speed_unit=kmh";
 
 const VERDICTS = {
   LOW: {
@@ -828,11 +830,7 @@ function load() {
   }, 3000);
   const abortTimer = setTimeout(() => controller.abort(), 8000);
 
-  fetch(API_URL + "/api/ferry/advice", { signal: controller.signal, cache: "no-store" })
-    .then((res) => {
-      if (!res.ok) throw new Error("status");
-      return res.json();
-    })
+  readAdvice(controller.signal)
     .then((data) => {
       if (id !== seq) return;
       render(data);
@@ -851,6 +849,39 @@ function load() {
       mainEl.setAttribute("aria-busy", "false");
       pendingNote.hidden = true;
     });
+}
+
+function readAdvice(signal) {
+  return Promise.all([
+    fetch(MARINE_URL, { signal: signal, cache: "no-store" }),
+    fetch(WIND_URL, { signal: signal, cache: "no-store" }),
+  ]).then((responses) => {
+    if (responses.some((res) => !res.ok)) throw new Error("status");
+    return Promise.all(responses.map((res) => res.json()));
+  }).then(([marine, wind]) => {
+    return fetch(API_URL + "/api/ferry/advice", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        wave_height_m: reading(marine, "wave_height"),
+        wave_period_s: reading(marine, "wave_period"),
+        wind_speed_kmh: reading(wind, "wind_speed_10m"),
+        gust_kmh: reading(wind, "wind_gusts_10m"),
+      }),
+      signal: signal,
+      cache: "no-store",
+    });
+  }).then((res) => {
+    if (!res.ok) throw new Error("status");
+    return res.json();
+  });
+}
+
+function reading(payload, key) {
+  const current = payload && payload.current;
+  const value = current ? Number(current[key]) : NaN;
+  if (!Number.isFinite(value)) throw new Error("reading");
+  return value;
 }
 
 function showLoading() {

@@ -32,6 +32,7 @@ from datetime import datetime, timezone
 import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from risk import assess
 
@@ -97,7 +98,37 @@ async def _load_advice() -> dict:
     wave_period_s = _reading(marine, "wave_period")
     wind_speed_kmh = _reading(wind, "wind_speed_10m")
     gust_kmh = _reading(wind, "wind_gusts_10m")
+    return _advice_from(wave_height_m, wave_period_s, wind_speed_kmh, gust_kmh)
 
+
+class Readings(BaseModel):
+    wave_height_m: float
+    wave_period_s: float
+    wind_speed_kmh: float
+    gust_kmh: float
+
+
+@app.post("/api/ferry/advice")
+async def ferry_advice_from_readings(readings: Readings):
+    """Score readings the browser fetched from Open-Meteo.
+
+    Render's shared address can exhaust the free daily forecast quota, so the
+    page reads marine and wind itself and posts the four numbers here.
+    """
+    return _advice_from(
+        _finite(readings.wave_height_m, "wave_height_m"),
+        _finite(readings.wave_period_s, "wave_period_s"),
+        _finite(readings.wind_speed_kmh, "wind_speed_kmh"),
+        _finite(readings.gust_kmh, "gust_kmh"),
+    )
+
+
+def _advice_from(
+    wave_height_m: float,
+    wave_period_s: float,
+    wind_speed_kmh: float,
+    gust_kmh: float,
+) -> dict:
     return {
         "conditions": {
             "wave_height_m": round(wave_height_m, 2),
@@ -108,6 +139,15 @@ async def _load_advice() -> dict:
         "risk": assess(wave_height_m, wind_speed_kmh, gust_kmh),
         "timestamp": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
     }
+
+
+def _finite(value: float, key: str) -> float:
+    if value != value or value == float("inf") or value == float("-inf"):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Weather data was incomplete: '{key}' was not a number.",
+        )
+    return value
 
 
 async def _fetch_both() -> tuple:
