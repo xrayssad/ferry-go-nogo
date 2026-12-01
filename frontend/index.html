@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F4EDE0">
-  <meta name="description" content="Ushauri wa kwenda au kutokwenda kwa feri kati ya Zanzibar na Dar es Salaam, kulingana na mawimbi na upepo.">
-  <title>Mshauri wa feri — Zanzibar na Dar es Salaam</title>
+  <meta name="description" content="Go or no-go advice for the ferry between Zanzibar and Dar es Salaam, based on waves and wind.">
+  <title>Ferry Go/No-Go Advisor – Zanzibar ↔ Dar es Salaam</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
@@ -605,10 +605,10 @@
 <body data-state="loading">
   <div class="page">
     <header class="mast">
-      <h1 class="brand">Mshauri wa feri</h1>
+      <h1 class="brand">Ferry advisor</h1>
       <p class="route">
         <span>Zanzibar</span>
-        <span class="sr-only">hadi</span>
+        <span class="sr-only">to</span>
         <span class="route-rule" aria-hidden="true"></span>
         <svg class="dhow" viewBox="0 0 84 40" aria-hidden="true">
           <path d="M3 30c18 8 58 8 78 1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -624,7 +624,7 @@
 
     <main id="main">
       <noscript>
-        <p class="noscript">JavaScript inahitajika kuona hali ya bahari. Washa JavaScript kisha sasisha ukurasa.</p>
+        <p class="noscript">JavaScript is required to see the sea conditions. Enable JavaScript, then refresh the page.</p>
       </noscript>
 
       <section class="hero" id="hero">
@@ -634,17 +634,17 @@
           <span class="rosette c"></span>
           <span class="rosette d"></span>
         </div>
-        <p id="pending-note" class="pending-note" hidden aria-live="polite">Seva inaamka, subiri kidogo...</p>
+        <p id="pending-note" class="pending-note" hidden aria-live="polite">Server is waking up, please wait...</p>
         <div id="live" class="hero-copy" aria-live="polite">
           <div id="view-loading">
-            <p class="sr-only">Inapakia hali ya bahari.</p>
+            <p class="sr-only">Loading sea conditions.</p>
             <div class="skel-word"></div>
             <div class="skel-word-b"></div>
             <div class="skel-line"></div>
           </div>
           <div id="view-error">
-            <p class="error-copy">Samahani, hatukuweza kupata hali ya bahari sasa. Jaribu tena.</p>
-            <button type="button" id="retry" class="btn">Jaribu tena</button>
+            <p class="error-copy">Sorry, we couldn't get the sea conditions right now. Please try again.</p>
+            <button type="button" id="retry" class="btn">Try again</button>
           </div>
           <div id="view-ready">
             <p id="status-word" class="status-word"></p>
@@ -667,13 +667,13 @@
       </div>
 
       <section class="measures" aria-labelledby="measures-title">
-        <h2 id="measures-title" class="sr-only">Vipimo vya bahari</h2>
+        <h2 id="measures-title" class="sr-only">Sea conditions</h2>
 
         <article class="measure">
-          <h3 class="measure-name">Mawimbi</h3>
+          <h3 class="measure-name">Waves</h3>
           <p class="measure-readout"><span class="num" id="wave-num"></span><span class="unit">m</span></p>
           <p class="measure-sub" id="wave-sub"></p>
-          <div class="gauge" id="wave-gauge" role="meter" aria-label="Urefu wa mawimbi" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+          <div class="gauge" id="wave-gauge" role="meter" aria-label="Wave height" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
             <div class="track">
               <div class="zones">
                 <span class="zone zone-low" style="flex:1"></span>
@@ -695,10 +695,10 @@
         </article>
 
         <article class="measure">
-          <h3 class="measure-name">Upepo</h3>
-          <p class="measure-readout"><span class="num" id="wind-num"></span><span class="unit">km/saa</span></p>
-          <p class="measure-sub">Chini ya 25 ni shwari</p>
-          <div class="gauge" id="wind-gauge" role="meter" aria-label="Kasi ya upepo" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0">
+          <h3 class="measure-name">Wind</h3>
+          <p class="measure-readout"><span class="num" id="wind-num"></span><span class="unit">km/h</span></p>
+          <p class="measure-sub">Under 25 is calm</p>
+          <div class="gauge" id="wind-gauge" role="meter" aria-label="Wind speed" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0">
             <div class="track">
               <div class="zones">
                 <span class="zone zone-low" style="flex:25"></span>
@@ -720,10 +720,10 @@
         </article>
 
         <article class="measure">
-          <h3 class="measure-name">Pepo</h3>
-          <p class="measure-readout"><span class="num" id="gust-num"></span><span class="unit">km/saa</span></p>
-          <p class="measure-sub">Juu ya 55 ni hatari</p>
-          <div class="gauge" id="gust-gauge" role="meter" aria-label="Kasi ya pepo za ghafla" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0">
+          <h3 class="measure-name">Gusts</h3>
+          <p class="measure-readout"><span class="num" id="gust-num"></span><span class="unit">km/h</span></p>
+          <p class="measure-sub">Over 55 is dangerous</p>
+          <div class="gauge" id="gust-gauge" role="meter" aria-label="Gust speed" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0">
             <div class="track">
               <div class="zones">
                 <span class="zone zone-low" style="flex:55"></span>
@@ -743,26 +743,26 @@
       </section>
 
       <section class="reasons" aria-labelledby="reasons-heading">
-        <h2 id="reasons-heading">Sababu</h2>
+        <h2 id="reasons-heading">Reasons</h2>
         <ul id="reason-skel" class="reason-skel" aria-hidden="true">
           <li></li>
           <li></li>
           <li></li>
         </ul>
         <ul id="reasons"></ul>
-        <p class="score">Alama ya hatari <span id="score"></span> kati ya 100</p>
+        <p class="score">Risk score <span id="score"></span> out of 100</p>
       </section>
 
       <button type="button" id="refresh" class="btn">
         <svg class="refresh-icon" viewBox="0 0 32 16" aria-hidden="true">
           <path d="M1 11c2.2 0 2.2-5 4.4-5s2.2 5 4.4 5 2.2-5 4.4-5 2.2 5 4.4 5 2.2-5 4.4-5 2.2 5 4.2-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
-        Sasisha
+        Refresh
       </button>
     </main>
 
     <footer class="colophon">
-      <p>Data: Open-Meteo. Hii ni msaada wa ushauri tu, sikiliza maelekezo rasmi ya bandari.</p>
+      <p>Data: Open-Meteo. This is advisory only. Always follow official port instructions.</p>
     </footer>
   </div>
 
@@ -780,16 +780,16 @@ const WIND_URL = "https://api.open-meteo.com/v1/forecast?latitude=-6.50&longitud
 
 const VERDICTS = {
   LOW: {
-    word: "SAFARI SALAMA",
-    summary: "Bahari ni shwari. Unaweza kusafiri kwa tahadhari ya kawaida.",
+    word: "SAFE TO SAIL",
+    summary: "The sea is calm. You can travel with normal care.",
   },
   MEDIUM: {
-    word: "TAHADHARI",
-    summary: "Hali si shwari kabisa. Sikiliza maelekezo ya bandari kabla ya kusafiri.",
+    word: "CAUTION",
+    summary: "Conditions are unsettled. Check official port instructions before you travel.",
   },
   HIGH: {
-    word: "USISAFIRI",
-    summary: "Bahari ni hatari. Usipande feri mpaka hali itulie.",
+    word: "DO NOT TRAVEL",
+    summary: "The sea is dangerous. Do not board until conditions ease.",
   },
 };
 
@@ -889,7 +889,7 @@ function showLoading() {
   delete hero.dataset.level;
   introduced = false;
   mainEl.classList.remove("arrive");
-  document.title = "Mshauri wa feri — Zanzibar na Dar es Salaam";
+  document.title = "Ferry Go/No-Go Advisor – Zanzibar ↔ Dar es Salaam";
 }
 
 function showError() {
@@ -897,7 +897,7 @@ function showError() {
   delete hero.dataset.level;
   introduced = false;
   mainEl.classList.remove("arrive");
-  document.title = "Mshauri wa feri — Zanzibar na Dar es Salaam";
+  document.title = "Ferry Go/No-Go Advisor – Zanzibar ↔ Dar es Salaam";
   if (document.activeElement === refreshBtn) retryBtn.focus();
 }
 
@@ -925,12 +925,12 @@ function render(data) {
   document.getElementById("status-summary").textContent = verdict.summary;
   document.getElementById("score").textContent = String(risk.score);
   document.getElementById("updated").textContent = formatUpdated(data.timestamp);
-  document.title = verdict.word + " — Mshauri wa feri";
+  document.title = verdict.word + " – Ferry Go/No-Go Advisor";
 
-  paintGauge(document.getElementById("wave-gauge"), document.getElementById("wave-num"), conditions.wave_height_m, 3, 2, "mita");
-  paintGauge(document.getElementById("wind-gauge"), document.getElementById("wind-num"), conditions.wind_speed_kmh, 60, 1, "kilomita kwa saa");
-  paintGauge(document.getElementById("gust-gauge"), document.getElementById("gust-num"), conditions.gust_kmh, 80, 1, "kilomita kwa saa");
-  document.getElementById("wave-sub").textContent = "Kipindi cha wimbi sekunde " + formatNum(conditions.wave_period_s, 1);
+  paintGauge(document.getElementById("wave-gauge"), document.getElementById("wave-num"), conditions.wave_height_m, 3, 2, "m");
+  paintGauge(document.getElementById("wind-gauge"), document.getElementById("wind-num"), conditions.wind_speed_kmh, 60, 1, "km/h");
+  paintGauge(document.getElementById("gust-gauge"), document.getElementById("gust-num"), conditions.gust_kmh, 80, 1, "km/h");
+  document.getElementById("wave-sub").textContent = "Wave period " + formatNum(conditions.wave_period_s, 1) + " s";
 
   const list = document.getElementById("reasons");
   list.replaceChildren();
@@ -990,28 +990,16 @@ function isNum(value) {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-// Swahili saa begins at sunrise: 07:00 is saa 1, 16:42 is saa 10:42 alasiri.
 function formatUpdated(iso) {
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "Imesasishwa sasa hivi";
+  if (Number.isNaN(date.getTime())) return "Updated just now";
 
-  const parts = new Intl.DateTimeFormat("en-GB", {
+  const time = new Intl.DateTimeFormat("en-GB", {
     timeZone: TZ,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).formatToParts(date);
-  const pick = (type) => parts.find((part) => part.type === type).value;
-  const hour = Number(pick("hour"));
-  const minute = pick("minute");
-  let swahiliHour = (hour - 6 + 12) % 12;
-  if (swahiliHour === 0) swahiliHour = 12;
-
-  let period = "usiku";
-  if (hour >= 5 && hour < 12) period = "asubuhi";
-  else if (hour >= 12 && hour < 15) period = "mchana";
-  else if (hour >= 15 && hour < 18) period = "alasiri";
-  else if (hour >= 18 && hour < 20) period = "jioni";
+  }).format(date);
 
   const dayInDar = (value) => new Intl.DateTimeFormat("en-CA", {
     timeZone: TZ,
@@ -1022,28 +1010,24 @@ function formatUpdated(iso) {
 
   const today = dayInDar(new Date());
   const thatDay = dayInDar(date);
-  let when = "leo";
+  let when = "today";
   if (thatDay !== today) {
     const probe = new Date();
     do {
       probe.setTime(probe.getTime() - 60 * 60 * 1000);
     } while (dayInDar(probe) === today);
     if (thatDay === dayInDar(probe)) {
-      when = "jana";
+      when = "yesterday";
     } else {
-      const bits = new Intl.DateTimeFormat("en-GB", {
+      when = new Intl.DateTimeFormat("en-GB", {
         timeZone: TZ,
         day: "numeric",
-        month: "numeric",
-      }).formatToParts(date);
-      const day = bits.find((part) => part.type === "day").value;
-      const month = Number(bits.find((part) => part.type === "month").value);
-      const months = ["Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"];
-      when = day + " " + months[month - 1];
+        month: "short",
+      }).format(date);
     }
   }
 
-  return "Imesasishwa " + when + " saa " + swahiliHour + ":" + minute + " " + period;
+  return "Updated " + when + " at " + time;
 }
   </script>
 </body>

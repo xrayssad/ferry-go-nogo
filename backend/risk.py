@@ -57,21 +57,21 @@ def _pct(value: float, high_mark: float) -> float:
 
 def _wave_reason(high: bool, medium: bool) -> str:
     if high:
-        return "Mawimbi yamezidi mita 2.0, bahari ni hatari kwa feri."
+        return "Waves are above 2.0 m, the sea is dangerous for the ferry."
     if medium:
-        return "Mawimbi yako kati ya mita 1.0 na 2.0, tahadhari inahitajika."
-    return "Mawimbi yako chini ya mita 1.0, bahari ni shwari."
+        return "Waves are between 1.0 m and 2.0 m, so caution is needed."
+    return "Waves are below 1.0 m, the sea is calm."
 
 
 def _wind_reason(high: bool, medium: bool) -> str:
     if high:
-        return "Upepo umezidi kilomita 40 kwa saa."
+        return "Wind is above 40 km/h."
     if medium:
-        return "Upepo uko kati ya kilomita 25 na 40 kwa saa."
-    return "Upepo uko chini ya kilomita 25 kwa saa."
+        return "Wind is between 25 and 40 km/h."
+    return "Wind is below 25 km/h."
 
 
 def _gust_reason(high: bool) -> str:
     if high:
-        return "Pepo za ghafla zimezidi kilomita 55 kwa saa."
-    return "Pepo za ghafla hazijazidi kilomita 55 kwa saa."
+        return "Gusts have exceeded 55 km/h."
+    return "Gusts have not exceeded 55 km/h."
