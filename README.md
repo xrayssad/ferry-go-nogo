@@ -36,7 +36,7 @@ Open `frontend/index.html` in a browser. For a local API, the first line of the 
 const API_URL = "http://127.0.0.1:8000";
 ```
 
-The deployed page points `API_URL` at the Render service instead.
+The deployed page points `API_URL` at https://ferry-go-nogo.onrender.com.
 
 - `GET /health` returns `{"status":"ok"}`.
 - `GET /api/ferry/advice` returns conditions, the risk assessment, and a timestamp.
@@ -90,3 +90,7 @@ The upper edge of MEDIUM is inclusive. HIGH wins when any high condition is true
 Render blueprint: `render.yaml`. The web service uses root directory `backend`, the free plan, build command `pip install -r requirements.txt`, start command `uvicorn main:app --host 0.0.0.0 --port $PORT`, and health check `/health`.
 
 Vercel serves `frontend/` as a static site (`frontend/vercel.json`). Set the project root directory to `frontend`.
+
+- API: https://ferry-go-nogo.onrender.com
+- Health: https://ferry-go-nogo.onrender.com/health
+- Docs: https://ferry-go-nogo.onrender.com/docs
