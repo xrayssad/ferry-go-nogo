@@ -4,7 +4,7 @@ A coastal notice for the Zanzibar to Dar es Salaam ferry. It reads wave and wind
 
 ## Architecture
 
-The browser loads a single static page. That page calls the advice API. The API fetches marine and wind readings at the same time, caches a successful result for 60 seconds, and scores the crossing.
+The browser loads a single static page. That page calls the advice API. The API fetches marine and wind readings one after another, caches a successful result for 60 seconds, and scores the crossing.
 
 ```
 frontend (Vercel, static index.html)

@@ -25,6 +25,7 @@ Success body from GET /api/ferry/advice (these field names are the contract):
 """
 
 import asyncio
+import logging
 import time
 from datetime import datetime, timezone
 
@@ -33,6 +34,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from risk import assess
+
+logger = logging.getLogger("uvicorn.error")
 
 # Mid-channel point, roughly halfway from Stone Town to Dar es Salaam.
 LATITUDE = -6.50
@@ -43,6 +46,8 @@ WIND_URL = "https://api.open-meteo.com/v1/forecast"
 
 REQUEST_TIMEOUT_SECONDS = 5.0
 CACHE_SECONDS = 60
+# Open-Meteo answers some datacenter clients with 403 unless the app identifies itself.
+USER_AGENT = "ferry-go-nogo/1.0 (+https://github.com/xrayssad/ferry-go-nogo)"
 
 app = FastAPI(title="Ferry Go/No-Go Advisor")
 
@@ -106,8 +111,14 @@ async def _load_advice() -> dict:
 
 
 async def _fetch_both() -> tuple:
-    """Call marine and wind together. Timeout -> 504, anything else -> 502."""
+    """Call marine, then wind. Timeout -> 504, anything else -> 502.
+
+    The free Open-Meteo API allows one in-flight request per IP, and that
+    limit is shared by every app on a Render address. The two calls stay
+    inside the same 5 second budget.
+    """
     timeout = httpx.Timeout(REQUEST_TIMEOUT_SECONDS)
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     marine_params = {
         "latitude": LATITUDE,
         "longitude": LONGITUDE,
@@ -122,12 +133,16 @@ async def _fetch_both() -> tuple:
     }
 
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            marine_res, wind_res = await asyncio.gather(
-                client.get(MARINE_URL, params=marine_params),
-                client.get(WIND_URL, params=wind_params),
+        async with httpx.AsyncClient(
+            timeout=timeout,
+            headers=headers,
+            follow_redirects=True,
+        ) as client:
+            marine_res, wind_res = await asyncio.wait_for(
+                _fetch_pair(client, marine_params, wind_params),
+                timeout=REQUEST_TIMEOUT_SECONDS,
             )
-    except httpx.TimeoutException:
+    except (httpx.TimeoutException, asyncio.TimeoutError):
         raise HTTPException(
             status_code=504,
             detail="Weather services timed out before returning conditions.",
@@ -139,6 +154,13 @@ async def _fetch_both() -> tuple:
         )
 
     if marine_res.status_code != 200 or wind_res.status_code != 200:
+        logger.warning(
+            "Open-Meteo error marine=%s body=%r wind=%s body=%r",
+            marine_res.status_code,
+            marine_res.text[:200],
+            wind_res.status_code,
+            wind_res.text[:200],
+        )
         raise HTTPException(
             status_code=502,
             detail="Weather services returned an error.",
@@ -151,6 +173,21 @@ async def _fetch_both() -> tuple:
             status_code=502,
             detail="Weather services returned an unreadable response.",
         )
+
+
+async def _fetch_pair(client: httpx.AsyncClient, marine_params: dict, wind_params: dict):
+    marine_res = await _get_upstream(client, MARINE_URL, marine_params)
+    wind_res = await _get_upstream(client, WIND_URL, wind_params)
+    return marine_res, wind_res
+
+
+async def _get_upstream(client: httpx.AsyncClient, url: str, params: dict) -> httpx.Response:
+    response = await client.get(url, params=params)
+    # A shared host IP is often already at the per-minute cap. One short retry.
+    if response.status_code == 429:
+        await asyncio.sleep(0.4)
+        response = await client.get(url, params=params)
+    return response
 
 
 def _reading(payload: dict, key: str) -> float:
